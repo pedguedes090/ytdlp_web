@@ -1,92 +1,89 @@
-# Yo## ✨ Tính năng mới (v2.1)
+# YouTube Downloader API v2.1 🎬
 
-- 🎥 **Video Player tích hợp** - Xem video ngay trên web sau khi tải
-- 🎵 **Audio Player** - Nghe nhạc trực tiếp cho file MP3
-- 🆔 **Hệ thống File ID** - Tên file được chuyển thành ID duy nhất để dễ quản lý
-- ⏰ **Auto Cleanup** - File tự động xóa sau 5 phút để tiết kiệm dung lượng
-- 🔗 **Direct Link** - Link trực tiếp và copy link dễ dàng
-- 📱 **Modern UI** - Giao diện đẹp, responsive và thân thiện
-- 🚫 **Đã bỏ phần "File Đã Tải"** - Tập trung vào trải nghiệm xem/nghe trực tiếpnloader API v2.1 🎬
+A modern API for downloading videos from YouTube and other platforms using yt-dlp and Node.js, featuring an integrated video player and automatic cleanup.
 
-API hiện đại để tải video từ YouTube và các nền tảng khác sử dụng yt-dlp và Node.js với video player tích hợp và tự động cleanup.
+## ✨ New Features (v2.1)
 
-## ✨ Tính năng mới (v2.1)
+- 🎥 **Integrated Video Player** - Watch videos directly on the web after downloading.
+- 🎵 **Audio Player** - Listen to music directly for MP3 files.
+- 🆔 **File ID System** - Filenames are converted to unique IDs for easier management.
+- ⏰ **Auto Cleanup** - Files are automatically deleted after 5 minutes to save space.
+- 🔗 **Direct Link** - Easy-to-use direct links and a copy link feature.
+- 📱 **Modern UI** - A beautiful, responsive, and user-friendly interface.
+- 🚫 **"Downloaded Files" section removed** - Focus on the live viewing/listening experience.
 
-- � **Video Player tích hợp** - Xem video ngay trên web sau khi tải
-- 🎵 **Audio Player** - Nghe nhạc trực tiếp cho file MP3
-- � **Hệ thống File ID** - Tên file được chuyển thành ID duy nhất để dễ quản lý
-- ⏰ **Auto Cleanup** - File tự động xóa sau 5 phút để tiết kiệm dung lượng
-- � **Direct Link** - Link trực tiếp và copy link dễ dàng
-- 📱 **Modern UI** - Giao diện đẹp, responsive và thân thiện
-- � **Đã bỏ phần "File Đã Tải"** - Tập trung vào trải nghiệm xem/nghe trực tiếp
+## 🚀 Installation and Setup
 
-## 🚀 Cài đặt và Chạy
-
-### 1. Cài đặt dependencies
+### 1. Install dependencies
 ```bash
-# Cài đặt yt-dlp
+# Install yt-dlp
 pip install yt-dlp
 
-# Cài đặt FFmpeg (để xử lý audio)
+# Install FFmpeg (for audio processing)
+# On Windows (using winget)
 winget install ffmpeg
+# On macOS (using Homebrew)
+brew install ffmpeg
+# On Debian/Ubuntu
+sudo apt-get install ffmpeg
 
-# Cài đặt Node.js dependencies
+# Install Node.js dependencies
 npm install
 ```
 
-### 2. Chạy ứng dụng
+### 2. Run the application
 ```bash
 npm start
 ```
 
-### 3. Mở ứng dụng
-Truy cập: **http://localhost:3000**
+### 3. Open the application
+Navigate to: **http://localhost:3000**
 
-## 🎯 Cách sử dụng
+## 🎯 How to Use
 
-1. **Nhập URL** video từ YouTube hoặc trang web khác
-2. **Chọn chất lượng** (best, worst, 720p, 480p, 360p)
-3. **Chọn định dạng** (Video hoặc Audio MP3)
-4. **Xem thông tin** để kiểm tra video trước khi tải
-5. **Tải xuống** và xem/nghe trực tiếp trên web
-6. **Copy link** hoặc tải về máy nếu cần
+1. **Enter the URL** of a video from YouTube or another website.
+2. **Select the quality** (best, worst, 720p, 480p, 360p).
+3. **Choose the format** (Video or Audio MP3).
+4. **View information** to check the video before downloading.
+5. **Download** and watch/listen directly on the web.
+6. **Copy the link** or download to your device if needed.
 
-## 🎨 Giao diện
+## 🎨 Interface
 
 ### Input Section
-- URL input với validation
-- Dropdown chọn chất lượng
-- Radio buttons cho định dạng
-- Buttons xem thông tin và tải xuống
+- URL input with validation.
+- Dropdown for quality selection.
+- Radio buttons for format.
+- Buttons to view information and download.
 
-### Preview Section  
-- Thumbnail video
-- Thông tin chi tiết (title, duration, views, uploader)
-- Số lượng định dạng có sẵn
+### Preview Section
+- Video thumbnail.
+- Detailed information (title, duration, views, uploader).
+- Number of available formats.
 
 ### Download Results
-- **Video**: Video player HTML5 với controls
-- **Audio**: Audio player với visualizer
-- Thông tin file (ID, size, format, expire time)
-- Buttons tải về và copy link
+- **Video**: HTML5 video player with controls.
+- **Audio**: Audio player with a visualizer.
+- File information (ID, size, format, expiration time).
+- Buttons to download and copy the link.
 
 ## 🔧 API Endpoints
 
-| Method | Endpoint | Mô tả |
+| Method | Endpoint | Description |
 |--------|----------|-------|
-| GET | `/status` | Kiểm tra trạng thái API |
-| POST | `/video-info` | Lấy thông tin video |
-| POST | `/download` | Tải video/audio |
-| GET | `/download-file/:filename` | Stream file |
-| DELETE | `/delete/:filename` | Xóa file (admin) |
+| GET | `/status` | Check the API status. |
+| POST | `/video-info` | Get video information. |
+| POST | `/download` | Download a video/audio. |
+| GET | `/download-file/:filename` | Stream a file. |
+| DELETE | `/delete/:filename` | Delete a file (admin). |
 
-## 📦 Cấu trúc Response
+## 📦 Response Structure
 
 ### Download Response
 ```json
 {
   "success": true,
-  "message": "Tải video thành công",
+  "message": "Video downloaded successfully",
   "fileId": "abc123def456",
   "filename": "abc123def456.mp4",
   "originalTitle": "Video Title",
@@ -98,52 +95,51 @@ Truy cập: **http://localhost:3000**
   "uploader": "Channel Name",
   "download_url": "/download-file/abc123def456.mp4",
   "direct_link": "http://localhost:3000/download-file/abc123def456.mp4",
-  "expires_in": "5 phút",
+  "expires_in": "5 minutes",
   "created_at": "2025-08-02T09:51:58.204Z"
 }
 ```
 
-## ⚡ Tính năng kỹ thuật
+## ⚡ Technical Features
 
 ### Auto Cleanup System
-- File tự động xóa sau 5 phút
-- Tiết kiệm dung lượng server
-- Tránh tích tụ file rác
+- Files are automatically deleted after 5 minutes.
+- Saves server space.
+- Avoids the accumulation of junk files.
 
 ### File ID System
-- ID ngẫu nhiên 16 ký tự hex
-- Tránh trùng lặp tên file
-- Bảo mật tốt hơn
+- Random 16-character hex ID.
+- Avoids filename conflicts.
+- Better security.
 
 ### Video/Audio Streaming
-- HTML5 player tích hợp
-- Support nhiều format
-- Controls đầy đủ
+- Integrated HTML5 player.
+- Support for multiple formats.
+- Full player controls.
 
-## 🌐 Websites được hỗ trợ
+## 🌐 Supported Websites
 
-Hàng nghìn website được hỗ trợ bởi yt-dlp:
+Thousands of websites are supported by yt-dlp, including:
 - YouTube, TikTok, Facebook, Instagram
-- Twitter, Vimeo, Twitch, Dailymotion  
-- VTV, VOV, VTC, FPT Play
-- Và hàng nghìn trang khác...
+- Twitter, Vimeo, Twitch, Dailymotion
+- And thousands more...
 
-## 📁 Cấu trúc dự án
+## 📁 Project Structure
 
 ```
-d:\ytdlp/
-├── app.js              # API server chính
-├── demo.html           # Giao diện web hiện đại
-├── config.json         # Cấu hình ứng dụng
+ytdlp/
+├── app.js              # Main API server
+├── demo.html           # Modern web interface
+├── config.json         # Application configuration
 ├── package.json        # Dependencies
-├── README.md           # Tài liệu
-├── test.js            # Test scripts
-└── downloads/         # Thư mục tạm (auto cleanup)
+├── README.md           # Documentation
+├── test.js             # Test scripts
+└── downloads/          # Temporary directory (auto cleanup)
 ```
 
-## 🛠️ Cấu hình
+## 🛠️ Configuration
 
-Chỉnh sửa `config.json`:
+Edit `config.json`:
 ```json
 {
   "autoCleanup": {
@@ -159,57 +155,53 @@ Chỉnh sửa `config.json`:
 }
 ```
 
-## 🔐 Bảo mật
+## 🔐 Security
 
-- File ID ngẫu nhiên 
-- Auto cleanup tránh lưu trữ lâu dài
-- CORS protection
-- Input validation
+- Random file IDs.
+- Auto cleanup avoids long-term storage.
+- CORS protection.
+- Input validation.
 
-## 🚨 Lưu ý quan trọng
+## 🚨 Important Notes
 
-- ⚠️ File sẽ **tự động xóa sau 5 phút**
-- 💾 Tải về máy nếu muốn lưu trữ lâu dài
-- 🌐 Chỉ dùng cho mục đích cá nhân và giáo dục
-- 📞 Tuân thủ quy định bản quyền của từng trang web
+- ⚠️ Files are **automatically deleted after 5 minutes**.
+- 💾 Download to your device if you want to store them long-term.
+- 🌐 For personal and educational use only.
+- 📞 Comply with the copyright regulations of each website.
 
-## API Endpoints
+## API Endpoint Details
 
-### 1. Kiểm tra trạng thái
+### 1. Check Status
 - **GET** `/status`
-- Kiểm tra API và phiên bản yt-dlp
+- Checks the API and the version of yt-dlp.
 
-### 2. Lấy thông tin video
+### 2. Get Video Information
 - **POST** `/video-info`
 - Body: `{ "url": "https://youtube.com/watch?v=..." }`
-- Trả về thông tin chi tiết về video
+- Returns detailed information about the video.
 
-### 3. Tải video
+### 3. Download Video
 - **POST** `/download`
 - Body: 
   ```json
   {
     "url": "https://youtube.com/watch?v=...",
-    "format": "video", // hoặc "audio"
-    "quality": "best"  // hoặc "worst", "720p", etc.
+    "format": "video", // or "audio"
+    "quality": "best"  // or "worst", "720p", etc.
   }
   ```
 
-### 4. Liệt kê file đã tải
-- **GET** `/downloads`
-- Hiển thị danh sách các file đã tải về
-
-### 5. Tải file về máy
+### 4. Download a File
 - **GET** `/download-file/:filename`
-- Tải file từ server về máy
+- Downloads a file from the server.
 
-### 6. Xóa file
+### 5. Delete a File
 - **DELETE** `/delete/:filename`
-- Xóa file khỏi server
+- Deletes a file from the server.
 
-## Ví dụ sử dụng
+## Example Usage
 
-### Lấy thông tin video:
+### Get Video Information:
 ```javascript
 fetch('http://localhost:3000/video-info', {
   method: 'POST',
@@ -222,7 +214,7 @@ fetch('http://localhost:3000/video-info', {
 .then(data => console.log(data));
 ```
 
-### Tải video:
+### Download a Video:
 ```javascript
 fetch('http://localhost:3000/download', {
   method: 'POST',
@@ -237,7 +229,7 @@ fetch('http://localhost:3000/download', {
 .then(data => console.log(data));
 ```
 
-### Tải chỉ audio:
+### Download Audio Only:
 ```javascript
 fetch('http://localhost:3000/download', {
   method: 'POST',
@@ -252,19 +244,9 @@ fetch('http://localhost:3000/download', {
 .then(data => console.log(data));
 ```
 
-## Lưu ý
+## Notes
 
-- Các file được tải về sẽ được lưu trong thư mục `downloads/`
-- API hỗ trợ tất cả các trang web mà yt-dlp hỗ trợ
-- Chất lượng video có thể được chỉ định: 'best', 'worst', '720p', '480p', etc.
-- Đối với audio: '0' (best), '9' (worst), hoặc bitrate như '192', '320'
-
-## Cấu trúc dự án
-
-```
-ytdlp/
-├── app.js          # File chính của API
-├── package.json    # Dependencies và scripts
-├── downloads/      # Thư mục chứa file đã tải (tự động tạo)
-└── README.md       # Hướng dẫn sử dụng
-```
+- Downloaded files are saved in the `downloads/` directory.
+- The API supports all websites that yt-dlp supports.
+- Video quality can be specified as: 'best', 'worst', '720p', '480p', etc.
+- For audio, quality can be '0' (best), '9' (worst), or a bitrate like '192' or '320'.
