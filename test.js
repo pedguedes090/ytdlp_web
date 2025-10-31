@@ -1,5 +1,7 @@
 // Test script for the YouTube Downloader API
 const fetch = require('node-fetch');
+const fs = require('fs');
+const path = require('path');
 
 const API_BASE = 'http://localhost:7860';
 
@@ -90,6 +92,27 @@ async function testDownload(url, format = 'video', quality = 'worst') {
  * Runs all the tests.
  * @returns {Promise<void>}
  */
+async function testCommandInjection() {
+    console.log('\nTesting for command injection vulnerability...');
+    const maliciousUrl = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ; touch injected.txt';
+    try {
+        await fetch(`${API_BASE}/download`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ url: maliciousUrl, format: 'video', quality: 'worst' })
+        });
+
+        if (fs.existsSync('injected.txt')) {
+            console.error('❌ Command injection vulnerability found!');
+            fs.unlinkSync('injected.txt'); // Clean up the created file
+        } else {
+            console.log('✅ No command injection vulnerability found.');
+        }
+    } catch (error) {
+        console.error('❌ Error testing command injection:', error.message);
+    }
+}
+
 async function runTests() {
     console.log('🚀 Starting YouTube Downloader API tests\n');
     
@@ -101,6 +124,7 @@ async function runTests() {
     
     await testStatus();
     await testVideoInfo(testUrl);
+    await testCommandInjection();
     
     // Uncomment the line below to test video downloads (it's best to test with short videos)
     // await testDownload(testUrl, 'video', 'worst');

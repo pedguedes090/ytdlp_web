@@ -1,6 +1,6 @@
 const express = require('express');
 const cors = require('cors');
-const { exec } = require('child_process');
+const { exec, execFile } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -75,10 +75,10 @@ app.post('/video-info', async (req, res) => {
     if (!url) {
         return res.status(400).json({ error: 'URL is required' });
     }
-
-    const command = `yt-dlp --dump-json "${url}"`;
     
-    exec(command, (error, stdout, stderr) => {
+    const args = ['--dump-json', url];
+
+    execFile('yt-dlp', args, (error, stdout, stderr) => {
         if (error) {
             console.error('Error:', error);
             return res.status(500).json({ error: 'Could not get video information', details: stderr });
@@ -120,37 +120,33 @@ app.post('/download', async (req, res) => {
         return res.status(400).json({ error: 'URL is required' });
     }
 
-    // Create a unique ID for the file
     const fileId = generateFileId();
+    const outputTemplate = path.join(downloadsDir, `${fileId}.%(ext)s`);
     
-    let command;
+    let args = [];
     
     if (format === 'audio') {
-        // Download audio
-        const outputTemplate = path.join(downloadsDir, `${fileId}.%(ext)s`);
-        command = `yt-dlp -x --audio-format mp3 --audio-quality ${quality} -o "${outputTemplate}" "${url}"`;
+        args = [
+            '-x',
+            '--audio-format', 'mp3',
+            '--audio-quality', quality,
+            '-o', outputTemplate,
+            url
+        ];
     } else {
-        // Download video with optimized format selection
-        const outputTemplate = path.join(downloadsDir, `${fileId}.%(ext)s`);
-        
-        // Handle format selection to avoid warnings
-        let formatFlag = '';
-        if (quality === 'best') {
-            formatFlag = ''; // No -f flag needed, let yt-dlp choose the best
-        } else if (quality === 'worst') {
-            formatFlag = '-f "worst"';
-        } else {
-            formatFlag = `-f "bestvideo[height<=${quality.replace('p', '')}]+bestaudio/best[height<=${quality.replace('p', '')}]"`;
+        args = ['-o', outputTemplate, url];
+        if (quality === 'worst') {
+            args.unshift('-f', 'worst');
+        } else if (quality !== 'best') {
+            args.unshift('-f', `bestvideo[height<=${quality.replace('p', '')}]+bestaudio/best[height<=${quality.replace('p', '')}]`);
         }
-        
-        command = `yt-dlp ${formatFlag} -o "${outputTemplate}" "${url}"`.replace(/\s+/g, ' ').trim();
     }
     
-    console.log('Executing command:', command);
+    console.log('Executing command: yt-dlp', args.join(' '));
     
-    exec(command, (error, stdout, stderr) => {
+    execFile('yt-dlp', args, (error, stdout, stderr) => {
         if (error) {
-            console.error('Download error:', error);
+            console.error('Download error:', stderr);
             return res.status(500).json({ error: 'Could not download video', details: stderr });
         }
         
@@ -170,8 +166,8 @@ app.post('/download', async (req, res) => {
             scheduleFileCleanup(filePath);
             
             // Get video information to return in the response
-            const getVideoInfoCommand = `yt-dlp --dump-json --no-download "${url}"`;
-            exec(getVideoInfoCommand, (infoError, infoStdout) => {
+            const infoArgs = ['--dump-json', '--no-download', url];
+            execFile('yt-dlp', infoArgs, (infoError, infoStdout) => {
                 let videoInfo = null;
                 if (!infoError) {
                     try {
