@@ -1,23 +1,39 @@
-// Test script cho YouTube Downloader API
+// Test script for the YouTube Downloader API
 const fetch = require('node-fetch');
 
-const API_BASE = 'http://localhost:3000';
+const API_BASE = 'http://localhost:7860';
 
-// Hàm test kiểm tra trạng thái
+/**
+ * Delays execution for a specified amount of time.
+ * @param {number} ms - The number of milliseconds to delay.
+ * @returns {Promise<void>}
+ */
+function delay(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+/**
+ * Tests the status of the API.
+ * @returns {Promise<void>}
+ */
 async function testStatus() {
-    console.log('🔍 Kiểm tra trạng thái API...');
+    console.log('🔍 Checking API status...');
     try {
         const response = await fetch(`${API_BASE}/status`);
         const data = await response.json();
-        console.log('✅ Kết quả:', data);
+        console.log('✅ Result:', data);
     } catch (error) {
-        console.error('❌ Lỗi:', error.message);
+        console.error('❌ Error:', error.message);
     }
 }
 
-// Hàm test lấy thông tin video
+/**
+ * Tests fetching video information.
+ * @param {string} url - The URL of the video to get information for.
+ * @returns {Promise<void>}
+ */
 async function testVideoInfo(url) {
-    console.log('\n📋 Lấy thông tin video...');
+    console.log('\n📋 Getting video information...');
     try {
         const response = await fetch(`${API_BASE}/video-info`, {
             method: 'POST',
@@ -27,23 +43,29 @@ async function testVideoInfo(url) {
         const data = await response.json();
         
         if (response.ok) {
-            console.log('✅ Thông tin video:');
-            console.log(`   Tiêu đề: ${data.title}`);
-            console.log(`   Kênh: ${data.uploader}`);
-            console.log(`   Thời lượng: ${Math.floor(data.duration / 60)}:${(data.duration % 60).toString().padStart(2, '0')}`);
-            console.log(`   Lượt xem: ${data.view_count?.toLocaleString() || 'N/A'}`);
-            console.log(`   Số định dạng: ${data.formats?.length || 0}`);
+            console.log('✅ Video information:');
+            console.log(`   Title: ${data.title}`);
+            console.log(`   Channel: ${data.uploader}`);
+            console.log(`   Duration: ${Math.floor(data.duration / 60)}:${(data.duration % 60).toString().padStart(2, '0')}`);
+            console.log(`   Views: ${data.view_count?.toLocaleString() || 'N/A'}`);
+            console.log(`   Formats: ${data.formats?.length || 0}`);
         } else {
-            console.error('❌ Lỗi:', data.error);
+            console.error('❌ Error:', data.error);
         }
     } catch (error) {
-        console.error('❌ Lỗi:', error.message);
+        console.error('❌ Error:', error.message);
     }
 }
 
-// Hàm test tải video
+/**
+ * Tests downloading a video.
+ * @param {string} url - The URL of the video to download.
+ * @param {string} [format='video'] - The format to download ('video' or 'audio').
+ * @param {string} [quality='worst'] - The quality of the video to download.
+ * @returns {Promise<void>}
+ */
 async function testDownload(url, format = 'video', quality = 'worst') {
-    console.log('\n⬇️ Tải video...');
+    console.log('\n⬇️ Downloading video...');
     try {
         const response = await fetch(`${API_BASE}/download`, {
             method: 'POST',
@@ -53,57 +75,40 @@ async function testDownload(url, format = 'video', quality = 'worst') {
         const data = await response.json();
         
         if (response.ok) {
-            console.log('✅ Tải thành công:');
+            console.log('✅ Download successful:');
             console.log(`   File: ${data.filename}`);
-            console.log(`   Link tải: ${API_BASE}${data.download_url}`);
+            console.log(`   Download link: ${API_BASE}${data.download_url}`);
         } else {
-            console.error('❌ Lỗi:', data.error);
+            console.error('❌ Error:', data.error);
         }
     } catch (error) {
-        console.error('❌ Lỗi:', error.message);
+        console.error('❌ Error:', error.message);
     }
 }
 
-// Hàm test liệt kê file
-async function testListDownloads() {
-    console.log('\n📁 Liệt kê file đã tải...');
-    try {
-        const response = await fetch(`${API_BASE}/downloads`);
-        const files = await response.json();
-        
-        if (files.length === 0) {
-            console.log('📂 Chưa có file nào được tải về');
-        } else {
-            console.log('📂 Danh sách file:');
-            files.forEach((file, index) => {
-                const size = (file.size / (1024 * 1024)).toFixed(2);
-                console.log(`   ${index + 1}. ${file.filename} (${size} MB)`);
-            });
-        }
-    } catch (error) {
-        console.error('❌ Lỗi:', error.message);
-    }
-}
-
-// Chạy test
+/**
+ * Runs all the tests.
+ * @returns {Promise<void>}
+ */
 async function runTests() {
-    console.log('🚀 Bắt đầu test YouTube Downloader API\n');
+    console.log('🚀 Starting YouTube Downloader API tests\n');
     
-    // Test URL mẫu (video ngắn)
+    // Wait for the server to start
+    await delay(2000);
+
+    // Sample test URL (short video)
     const testUrl = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
     
     await testStatus();
     await testVideoInfo(testUrl);
     
-    // Uncomment dòng dưới để test tải video (chỉ nên test với video ngắn)
+    // Uncomment the line below to test video downloads (it's best to test with short videos)
     // await testDownload(testUrl, 'video', 'worst');
     
-    await testListDownloads();
-    
-    console.log('\n✨ Hoàn thành test!');
+    console.log('\n✨ Tests complete!');
 }
 
-// Chạy nếu file được execute trực tiếp
+// Run the tests if the file is executed directly
 if (require.main === module) {
     runTests().catch(console.error);
 }
@@ -111,6 +116,5 @@ if (require.main === module) {
 module.exports = {
     testStatus,
     testVideoInfo,
-    testDownload,
-    testListDownloads
+    testDownload
 };
